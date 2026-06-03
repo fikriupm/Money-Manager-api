@@ -40,7 +40,7 @@ public class ProfileController {
   @PostMapping("/login")
   public ResponseEntity<Map<String, Object>> login(@RequestBody AuthDTO authDTO) {
     try {
-      if (!profileService.isAccountActive(authDTO.getEmail())) {
+      if (!profileService.isAccountActive(authDTO.email())) {
 
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
             Map.of("message", "Account is not active. Please activate your account first."));

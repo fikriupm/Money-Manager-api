@@ -29,16 +29,16 @@ public class FilterController {
   public ResponseEntity<?> filterTransactions(@RequestBody FilterDTO filter){
 
     //preparing the data or validation
-    LocalDate startDate = filter.getStartDate() != null ? filter.getStartDate() : LocalDate.of(1900, 1, 1);
-    LocalDate endDate = filter.getEndDate() != null ? filter.getEndDate() : LocalDate.now();
-    String keyword = filter.getKeyword() != null ? filter.getKeyword() : "";
-    String sortField = filter.getSortField() != null ? filter.getSortField() : "date";
-    Sort.Direction sortDirection = "desc".equalsIgnoreCase(filter.getSortOrder()) ? Sort.Direction.DESC : Sort.Direction.ASC;
+    LocalDate startDate = filter.startDate() != null ? filter.startDate() : LocalDate.of(1900, 1, 1);
+    LocalDate endDate = filter.endDate() != null ? filter.endDate() : LocalDate.now();
+    String keyword = filter.keyword() != null ? filter.keyword() : "";
+    String sortField = filter.sortField() != null ? filter.sortField() : "date";
+    Sort.Direction sortDirection = "desc".equalsIgnoreCase(filter.sortOrder()) ? Sort.Direction.DESC : Sort.Direction.ASC;
     Sort sort = Sort.by(sortDirection, sortField);
-    if("income".equals(filter.getType())){
+    if("income".equals(filter.type())){
       List<IncomeDTO> incomes = incomeService.filterIncomes(startDate, endDate, keyword, sort);
       return ResponseEntity.ok(incomes);
-    } else if ("expense".equals(filter.getType())){
+    } else if ("expense".equals(filter.type())){
       List<ExpenseDTO> expenses = expenseService.filterExpenses(startDate, endDate, keyword, sort);
       return ResponseEntity.ok(expenses);
     } else {

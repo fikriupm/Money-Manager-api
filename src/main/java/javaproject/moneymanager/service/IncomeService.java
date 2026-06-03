@@ -39,7 +39,7 @@ public class IncomeService {
   //add a new income to the db
   public IncomeDTO addIncome(IncomeDTO dto){
     ProfileEntity profile = profileService.getCurrentProfile();
-    CategoryEntity category = categoryRepository.findById(dto.getCategoryId())
+    CategoryEntity category = categoryRepository.findById(dto.categoryId())
       .orElseThrow(()-> new RuntimeException("Category not found"));
     IncomeEntity newIncome = toEntity(dto, profile, category);
     newIncome = incomeRepository.save(newIncome);
@@ -126,10 +126,10 @@ public class IncomeService {
   //helper
   private IncomeEntity toEntity(IncomeDTO dto, ProfileEntity profile, CategoryEntity category){
     return IncomeEntity.builder()
-      .name(dto.getName())
-      .icon(dto.getIcon())
-      .amount(dto.getAmount())
-      .date(dto.getDate())
+      .name(dto.name())
+      .icon(dto.icon())
+      .amount(dto.amount())
+      .date(dto.date())
       .profile(profile)
       .category(category)
       .build();

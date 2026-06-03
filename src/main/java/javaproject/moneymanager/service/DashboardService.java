@@ -29,31 +29,31 @@ public class DashboardService {
     List<ExpenseDTO> latestExpenses = expenseService.getLatest5ExpensesForCurrentUser();
     List<RecentTransactionDTO> recentTransactions = Stream.concat(
         latestIncomes.stream().map(income -> RecentTransactionDTO.builder()
-            .id(income.getId())
+            .id(income.id())
             .profileId(profile.getId())
-            .icon(income.getIcon())
-            .name(income.getName())
-            .amount(income.getAmount())
-            .date(income.getDate())
-            .createdAt(income.getCreatedAt())
-            .updatedAt(income.getUpdatedAt())
+            .icon(income.icon())
+            .name(income.name())
+            .amount(income.amount())
+            .date(income.date())
+            .createdAt(income.createdAt())
+            .updatedAt(income.updatedAt())
             .type("income")
             .build()),
         latestExpenses.stream().map(expense -> RecentTransactionDTO.builder()
-            .id(expense.getId())
+            .id(expense.id())
             .profileId(profile.getId())
-            .icon(expense.getIcon())
-            .name(expense.getName())
-            .amount(expense.getAmount())
-            .date(expense.getDate())
-            .createdAt(expense.getCreatedAt())
-            .updatedAt(expense.getUpdatedAt())
+            .icon(expense.icon())
+            .name(expense.name())
+            .amount(expense.amount())
+            .date(expense.date())
+            .createdAt(expense.createdAt())
+            .updatedAt(expense.updatedAt())
             .type("expense")
             .build()))
         .sorted((a,b) -> {
-          int cmp = b.getDate().compareTo(a.getDate());
-          if(cmp == 0 && a.getCreatedAt() != null && b.getCreatedAt() != null) {
-            return b.getCreatedAt().compareTo(a.getCreatedAt());
+          int cmp = b.date().compareTo(a.date());
+          if(cmp == 0 && a.createdAt() != null && b.createdAt() != null) {
+            return b.createdAt().compareTo(a.createdAt());
           }
           return cmp;
         }).collect(Collectors.toList());

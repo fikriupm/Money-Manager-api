@@ -58,9 +58,9 @@ public class NotificationService {
         for(ExpenseDTO expense : todaysExpenses){
           table.append("<tr>");
           table.append("<td style='border: 1px solid #dddddd; text-align: left; padding: 8px;'>").append(i++).append("</td>");
-          table.append("<td style='border: 1px solid #dddddd; text-align: left; padding: 8px;'>").append(expense.getName()).append("</td>");
-          table.append("<td style='border: 1px solid #dddddd; text-align: left; padding: 8px;'>").append(expense.getAmount()).append("</td>");
-          table.append("<td style='border: 1px solid #dddddd; text-align: left; padding: 8px;'>").append(expense.getCategoryId() != null ? expense.getCategoryName() : "N/A").append("</td>");
+          table.append("<td style='border: 1px solid #dddddd; text-align: left; padding: 8px;'>").append(expense.name()).append("</td>");
+          table.append("<td style='border: 1px solid #dddddd; text-align: left; padding: 8px;'>").append(expense.amount()).append("</td>");
+          table.append("<td style='border: 1px solid #dddddd; text-align: left; padding: 8px;'>").append(expense.categoryId() != null ? expense.categoryName() : "N/A").append("</td>");
           // table.append("<td style='border: 1px solid #dddddd; text-align: left; padding: 8px;'>" + expenseDTO.getCategoryName() + "</td>");
         }
         table.append("</table>");

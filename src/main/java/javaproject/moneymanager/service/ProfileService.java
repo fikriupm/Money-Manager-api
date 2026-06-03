@@ -45,13 +45,13 @@ public class ProfileService {
 
   public ProfileEntity toEntity(ProfileDTO profileDTO) {
     return ProfileEntity.builder()
-        .id(profileDTO.getId())
-        .fullName(profileDTO.getFullName())
-        .email(profileDTO.getEmail())
-        .password(passwordEncoder.encode(profileDTO.getPassword()))
-        .profileImageUrl(profileDTO.getProfileImageUrl())
-        .createdAt(profileDTO.getCreatedAt())
-        .updatedAt(profileDTO.getUpdatedAt())
+        .id(profileDTO.id())
+        .fullName(profileDTO.fullName())
+        .email(profileDTO.email())
+        .password(passwordEncoder.encode(profileDTO.password()))
+        .profileImageUrl(profileDTO.profileImageUrl())
+        .createdAt(profileDTO.createdAt())
+        .updatedAt(profileDTO.updatedAt())
         .build();
   }
 
@@ -108,12 +108,12 @@ public class ProfileService {
 
   public Map<String, Object> authenticateAndGenerateToken(AuthDTO authDTO){
     try {
-      authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(authDTO.getEmail(), authDTO.getPassword()));
+      authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(authDTO.email(), authDTO.password()));
       //generate jwt token
-      String token = jwtUtil.generateToken(authDTO.getEmail());
+      String token = jwtUtil.generateToken(authDTO.email());
       return Map.of(
         "token", token,
-        "user", getPublicProfile(authDTO.getEmail())
+        "user", getPublicProfile(authDTO.email())
         );
       }catch (Exception e) {
         throw new RuntimeException("Invalid login credentials");

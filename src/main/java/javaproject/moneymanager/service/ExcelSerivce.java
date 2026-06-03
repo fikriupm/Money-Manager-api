@@ -32,10 +32,10 @@ public class ExcelSerivce {
           IncomeDTO income = incomes.get(i);
           Row row = sheet.createRow(i + 1);
           row.createCell(0).setCellValue(i + 1);
-          row.createCell(1).setCellValue(income.getName() != null ? income.getName() : "N/A");
-          row.createCell(2).setCellValue(income.getCategoryId() != null ? income.getCategoryName() : "N/A");
-          row.createCell(3).setCellValue(income.getAmount() != null ? income.getAmount().doubleValue() : 0.0);
-          row.createCell(4).setCellValue(income.getDate().toString() != null ? income.getDate().toString() : "N/A");
+          row.createCell(1).setCellValue(income.name() != null ? income.name() : "N/A");
+          row.createCell(2).setCellValue(income.categoryId() != null ? income.categoryName() : "N/A");
+          row.createCell(3).setCellValue(income.amount() != null ? income.amount().doubleValue() : 0.0);
+          row.createCell(4).setCellValue(income.date().toString() != null ? income.date().toString() : "N/A");
         });
       workbook.write(os);
     }
@@ -56,10 +56,10 @@ public class ExcelSerivce {
           ExpenseDTO expense = expenses.get(i);
           Row row = sheet.createRow(i + 1);
           row.createCell(0).setCellValue(i + 1);
-          row.createCell(1).setCellValue(expense.getName() != null ? expense.getName() : "N/A");
-          row.createCell(2).setCellValue(expense.getCategoryId() != null ? expense.getCategoryName() : "N/A");
-          row.createCell(3).setCellValue(expense.getAmount() != null ? expense.getAmount().doubleValue() : 0.0);
-          row.createCell(4).setCellValue(expense.getDate().toString() != null ? expense.getDate().toString() : "N/A");
+          row.createCell(1).setCellValue(expense.name() != null ? expense.name() : "N/A");
+          row.createCell(2).setCellValue(expense.categoryId() != null ? expense.categoryName() : "N/A");
+          row.createCell(3).setCellValue(expense.amount() != null ? expense.amount().doubleValue() : 0.0);
+          row.createCell(4).setCellValue(expense.date().toString() != null ? expense.date().toString() : "N/A");
         });
       workbook.write(os);
     }

@@ -23,7 +23,7 @@ public class CategoryService {
   //save category
   public CategoryDTO savCategory(CategoryDTO categoryDTO){
     ProfileEntity profile = profileService.getCurrentProfile();
-    if (categoryRepository.existsByNameAndProfileId(categoryDTO.getName(), profile.getId())) {
+    if (categoryRepository.existsByNameAndProfileId(categoryDTO.name(), profile.getId())) {
       throw new RuntimeException("Category with the same name already exists");
     }
 
@@ -50,8 +50,8 @@ public class CategoryService {
     ProfileEntity profile = profileService.getCurrentProfile();
     CategoryEntity existingCategory = categoryRepository.findByIdAndProfileId(categoryId, profile.getId())
       .orElseThrow(()-> new RuntimeException("Category not found or not accessible"));
-    existingCategory.setName(categoryDTO.getName());
-    existingCategory.setIcon(categoryDTO.getIcon());
+    existingCategory.setName(categoryDTO.name());
+    existingCategory.setIcon(categoryDTO.icon());
     existingCategory = categoryRepository.save(existingCategory);
     return toDTO(existingCategory);
 
@@ -60,10 +60,10 @@ public class CategoryService {
   //helper method
   private CategoryEntity toEntity(CategoryDTO categoryDTO, ProfileEntity profile){
     return CategoryEntity.builder()
-      .name(categoryDTO.getName())
-      .icon(categoryDTO.getIcon())
+      .name(categoryDTO.name())
+      .icon(categoryDTO.icon())
       .profile(profile)
-      .type(categoryDTO.getType())
+      .type(categoryDTO.type())
       .build();
   }
 

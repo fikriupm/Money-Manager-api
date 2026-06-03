@@ -39,7 +39,7 @@ public class ExpenseService {
   //ad a new expense to the db
   public ExpenseDTO addExpense(ExpenseDTO dto){
     ProfileEntity profile = profileService.getCurrentProfile();
-    CategoryEntity category = categoryRepository.findById(dto.getCategoryId())
+    CategoryEntity category = categoryRepository.findById(dto.categoryId())
       .orElseThrow(()-> new RuntimeException("Category not found"));
     ExpenseEntity newExpense = toEntity(dto, profile, category);
     newExpense = expenseRepository.save(newExpense);
@@ -226,10 +226,10 @@ public class ExpenseService {
   //helper
   private ExpenseEntity toEntity(ExpenseDTO dto, ProfileEntity profile, CategoryEntity category){
     return ExpenseEntity.builder()
-      .name(dto.getName())
-      .icon(dto.getIcon())
-      .amount(dto.getAmount())
-      .date(dto.getDate())
+      .name(dto.name())
+      .icon(dto.icon())
+      .amount(dto.amount())
+      .date(dto.date())
       .profile(profile)
       .category(category)
       .build();
