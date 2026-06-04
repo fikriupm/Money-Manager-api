@@ -7,12 +7,14 @@
 ## Available Tools
 
 **JDKs**
+
 - JDK 1.8.0_202: `C:\Program Files\Java\jdk1.8.0_202\bin` (not used for this upgrade)
 - JDK 11.0.12: `C:\Program Files\Microsoft\jdk-11.0.12.7-hotspot\bin` (not used for this upgrade)
 - JDK 22: `C:\Program Files\Java\jdk-22\bin` (available for reference)
 - JDK 25: **<TO_BE_INSTALLED>** (required by upgrade steps 2+)
 
 **Build Tools**
+
 - Maven Wrapper: 3.9.11 (via mvnw, meets requirements for Java 25)
 
 ## Guidelines
@@ -30,18 +32,18 @@
 
 ## Technology Stack
 
-| Technology/Dependency | Current | Min Compatible | Why Incompatible or Notes |
-|-----------------------|---------|----------------|--------------------------|
-| Java | 21 | 25 | User requested latest LTS |
-| Spring Boot | 3.5.7 | 3.5.7 | Already compatible with Java 21-25 |
-| Spring Framework | 6.2.x (via SB 3.5) | 6.2.x | Compatible with Java 21-25 |
-| Maven (wrapper) | 3.9.11 | 3.9.0+ | Meets Java 25 requirements |
-| jakarta.servlet | 6.x (via SB 3.5) | 6.x | Compatible |
-| Lombok | Latest (via SB 3.5) | 1.18.20+ | Compatible with Java 25 |
-| MySQL Connector/J | Latest (via SB 3.5) | 8.0+ | Compatible with Java 25 |
-| PostgreSQL Driver | Latest (via SB 3.5) | 42.x | Compatible with Java 25 |
-| JJWT | 0.11.5 | 0.11.5 | Already compatible, no upgrade needed |
-| Apache POI | 5.2.5 | 5.2.5 | Already compatible with Java 25 |
+| Technology/Dependency | Current             | Min Compatible | Why Incompatible or Notes             |
+| --------------------- | ------------------- | -------------- | ------------------------------------- |
+| Java                  | 21                  | 25             | User requested latest LTS             |
+| Spring Boot           | 3.5.7               | 3.5.7          | Already compatible with Java 21-25    |
+| Spring Framework      | 6.2.x (via SB 3.5)  | 6.2.x          | Compatible with Java 21-25            |
+| Maven (wrapper)       | 3.9.11              | 3.9.0+         | Meets Java 25 requirements            |
+| jakarta.servlet       | 6.x (via SB 3.5)    | 6.x            | Compatible                            |
+| Lombok                | Latest (via SB 3.5) | 1.18.20+       | Compatible with Java 25               |
+| MySQL Connector/J     | Latest (via SB 3.5) | 8.0+           | Compatible with Java 25               |
+| PostgreSQL Driver     | Latest (via SB 3.5) | 42.x           | Compatible with Java 25               |
+| JJWT                  | 0.11.5              | 0.11.5         | Already compatible, no upgrade needed |
+| Apache POI            | 5.2.5               | 5.2.5          | Already compatible with Java 25       |
 
 ## Derived Upgrades
 
@@ -58,6 +60,7 @@ No pom.xml dependency version changes required. Spring Boot 3.5.7 and all transi
 No source code changes are required. Java 25 is a binary-compatible LTS release with no breaking changes for standard Java APIs used in this project.
 
 **Verification Rationale**: The codebase uses:
+
 - Standard Spring Boot APIs (stable across major versions)
 - JPA/Hibernate (compatible with Java 25)
 - Spring Security (compatible with Java 25)
@@ -74,6 +77,7 @@ No application.properties or application.yml changes required. Java 25 does not 
 ### CI/CD Changes
 
 Check and update if present:
+
 - Dockerfile: Ensure JDK base image matches Java 25
 - CI/CD workflows (.github/workflows): Update JDK version references from 21 to 25
 
@@ -113,6 +117,7 @@ Check and update if present:
 ---
 
 **Notes**:
+
 - Spring Boot 3.5.7 is already the latest in the 3.x line and fully compatible with Java 25.
 - No dependency version upgrades are needed for this Java 21 → 25 upgrade.
 - All source code is compatible; no API migration required.

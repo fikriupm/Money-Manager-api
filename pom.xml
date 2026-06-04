@@ -44,10 +44,20 @@
 	</dependencyManagement>
 
 	<dependencies>
-		<!-- Spring AI: Google Gemini (Developer API, API-key based) for smart expense categorization -->
+		<!-- Spring AI: Google Gemini (Developer API, API-key based) for chat/categorization -->
 		<dependency>
 			<groupId>org.springframework.ai</groupId>
 			<artifactId>spring-ai-starter-model-google-genai</artifactId>
+		</dependency>
+		<!-- Spring AI: Gemini text embeddings (separate starter) needed for RAG -->
+		<dependency>
+			<groupId>org.springframework.ai</groupId>
+			<artifactId>spring-ai-starter-model-google-genai-embedding</artifactId>
+		</dependency>
+		<!-- Spring AI: in-memory vector store (SimpleVectorStore) for RAG over transactions -->
+		<dependency>
+			<groupId>org.springframework.ai</groupId>
+			<artifactId>spring-ai-vector-store</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
