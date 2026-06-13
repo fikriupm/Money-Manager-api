@@ -35,6 +35,7 @@ public class ExpenseService {
   private final CategoryRepository categoryRepository;
   private final ExpenseRepository expenseRepository;
   private final ProfileService profileService;
+  private final TransactionIndexerService transactionIndexer;
 
   //ad a new expense to the db
   public ExpenseDTO addExpense(ExpenseDTO dto){
@@ -43,6 +44,7 @@ public class ExpenseService {
       .orElseThrow(()-> new RuntimeException("Category not found"));
     ExpenseEntity newExpense = toEntity(dto, profile, category);
     newExpense = expenseRepository.save(newExpense);
+    transactionIndexer.indexExpense(newExpense); // async: embed into Redis for RAG chat
     return toDTO(newExpense);
   }
 
@@ -68,8 +70,9 @@ public class ExpenseService {
     if(!entity.getProfile().getId().equals(profile.getId())){
       throw new RuntimeException("Unauthorized to delete this expense");
     }
-    
+
     expenseRepository.delete(entity);
+    transactionIndexer.removeExpense(expenseId); // async: drop its vector so chat can't cite it
   }
 
   //get latest 5 expenses for current user

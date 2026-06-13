@@ -33,8 +33,9 @@ import lombok.RequiredArgsConstructor;
 public class IncomeService {
 
   private final CategoryRepository categoryRepository;
-  private final IncomeRepository incomeRepository; 
+  private final IncomeRepository incomeRepository;
   private final ProfileService profileService;
+  private final TransactionIndexerService transactionIndexer;
 
   //add a new income to the db
   public IncomeDTO addIncome(IncomeDTO dto){
@@ -43,6 +44,7 @@ public class IncomeService {
       .orElseThrow(()-> new RuntimeException("Category not found"));
     IncomeEntity newIncome = toEntity(dto, profile, category);
     newIncome = incomeRepository.save(newIncome);
+    transactionIndexer.indexIncome(newIncome); // async: embed into Redis for RAG chat
     return toDTO(newIncome);
   }
 
@@ -86,8 +88,9 @@ public class IncomeService {
     if(!entity.getProfile().getId().equals(profile.getId())){
       throw new RuntimeException("Unauthorized to delete this income");
     }
-    
+
     incomeRepository.delete(entity);
+    transactionIndexer.removeIncome(incomeId); // async: drop its vector so chat can't cite it
   }
 
   //get latest 5 incomes for current user
