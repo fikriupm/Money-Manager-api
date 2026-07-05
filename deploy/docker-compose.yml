@@ -1,0 +1,96 @@
+# Local full-stack: MySQL + Spring Boot backend + React/nginx frontend.
+# Usage:
+#   cd deploy
+#   cp .env.example .env   # then fill in real secrets
+#   docker compose up --build
+#
+# Frontend:  http://localhost:5173
+# Backend:   http://localhost:8080/api/v1.0
+name: moneymanager
+
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpass}
+      MYSQL_DATABASE: ${DB_NAME:-moneymanager}
+    ports:
+      # Host 3307 (not 3306) so this doesn't clash with a local MySQL install.
+      # The backend still reaches the DB internally at db:3306 over the compose network.
+      - "3307:3306"
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${DB_ROOT_PASSWORD:-rootpass}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  redis:
+    # Redis Stack = Redis + RediSearch (vector search). RedisInsight UI on :8001.
+    # The backend stores transaction embeddings here for RAG (see VectorStoreConfig).
+    image: redis/redis-stack:latest
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+      - "8001:8001"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  backend:
+    build:
+      context: ..            # backend repo root
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      # Point Spring at the db service (overrides localhost in application.properties)
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/${DB_NAME:-moneymanager}
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${DB_ROOT_PASSWORD:-rootpass}
+      # Use the persistent Redis vector store for RAG (overrides the local "memory" default)
+      APP_VECTORSTORE_TYPE: redis
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      MONEY_MANAGER_FRONTEND_URL: http://localhost:5173
+      MONEY_MANAGER_BACKEND_URL: http://localhost:8081
+      # Secrets — supplied via .env (never commit real values)
+      JWT_SECRET: ${JWT_SECRET:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      BREVO_USERNAME: ${BREVO_USERNAME:-}
+      BREVO_PASSWORD: ${BREVO_PASSWORD:-}
+      BREVO_FROM_EMAIL: ${BREVO_FROM_EMAIL:-}
+    ports:
+      # Host 8081 (not 8080) to avoid clashing with a backend run locally from the IDE.
+      # The frontend reaches the backend internally at backend:8080, not via this port.
+      - "8081:8080"
+
+  frontend:
+    build:
+      context: ../../../moneymanagerwebapp   # frontend repo (sibling path)
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      # nginx proxies the SPA's /api calls to the backend service (same-origin,
+      # no CORS, no API URL baked into the image)
+      BACKEND_URL: http://backend:8080
+    ports:
+      - "5173:80"
+
+volumes:
+  db-data:
+  redis-data:

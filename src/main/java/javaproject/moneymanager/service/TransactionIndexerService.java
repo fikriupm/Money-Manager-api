@@ -37,6 +37,11 @@ public class TransactionIndexerService {
   private final IncomeRepository incomeRepository;
   private final ExpenseRepository expenseRepository;
 
+  // Gemini's embeddings API allows at most 100 items per batch. Spring AI's default
+  // batching is token-based, so it would put all (tiny) transactions in one over-limit
+  // batch. Add in chunks below the limit instead.
+  private static final int EMBED_BATCH_SIZE = 50;
+
   @Async
   public void indexIncome(IncomeEntity income) {
     safeAdd(List.of(toDocument(income)), "income " + income.getId());
@@ -69,8 +74,9 @@ public class TransactionIndexerService {
     for (ExpenseEntity e : expenseRepository.findByProfileIdOrderByDateDesc(profileId)) {
       documents.add(toDocument(e));
     }
-    if (!documents.isEmpty()) {
-      vectorStore.add(documents);
+    for (int from = 0; from < documents.size(); from += EMBED_BATCH_SIZE) {
+      int to = Math.min(from + EMBED_BATCH_SIZE, documents.size());
+      vectorStore.add(documents.subList(from, to));
     }
     log.info("Reindexed {} transactions for profile {}", documents.size(), profileId);
     return documents.size();

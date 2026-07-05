@@ -1,0 +1,106 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: moneymanager-backend
+  labels:
+    app: moneymanager-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: moneymanager-backend
+  template:
+    metadata:
+      labels:
+        app: moneymanager-backend
+    spec:
+      # Wait for the data stores to accept TCP connections before the JVM starts,
+      # so the app doesn't crash-loop while MySQL/Redis are still coming up.
+      initContainers:
+        - name: wait-for-deps
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              echo "waiting for mysql..."; until nc -z moneymanager-mysql 3306; do sleep 2; done
+              echo "waiting for redis..."; until nc -z moneymanager-redis 6379; do sleep 2; done
+              echo "dependencies ready"
+      containers:
+        - name: backend
+          image: moneymanager-backend:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: app-config
+          env:
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: DB_ROOT_PASSWORD
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: JWT_SECRET
+            - name: GEMINI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: GEMINI_API_KEY
+            - name: BREVO_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: BREVO_USERNAME
+            - name: BREVO_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: BREVO_PASSWORD
+            - name: BREVO_FROM_EMAIL
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: BREVO_FROM_EMAIL
+          # Startup probe gives the JVM + Spring context time to boot (up to ~150s)
+          # before liveness/readiness start counting failures.
+          startupProbe:
+            httpGet:
+              path: /api/v1.0/actuator/health/liveness
+              port: 8080
+            periodSeconds: 5
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /api/v1.0/actuator/health/liveness
+              port: 8080
+            periodSeconds: 15
+            failureThreshold: 3
+          readinessProbe:
+            # Readiness includes DB/Redis health, so traffic only flows when ready
+            httpGet:
+              path: /api/v1.0/actuator/health/readiness
+              port: 8080
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              memory: "1Gi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: moneymanager-backend
+spec:
+  selector:
+    app: moneymanager-backend
+  ports:
+    - port: 8080
+      targetPort: 8080

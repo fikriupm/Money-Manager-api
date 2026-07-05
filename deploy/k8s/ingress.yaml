@@ -1,0 +1,26 @@
+# Single entry point. The frontend (nginx) serves the SPA and proxies /api to
+# the backend, so the ingress only needs to route everything to the frontend.
+# Assumes an ingress controller is installed (e.g. ingress-nginx).
+#   minikube:        minikube addons enable ingress
+#   Docker Desktop:  kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/cloud/deploy.yaml
+# Then add to your hosts file:  127.0.0.1  moneymanager.local
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: moneymanager
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "120"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: moneymanager.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: moneymanager-frontend
+                port:
+                  number: 80
