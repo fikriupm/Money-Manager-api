@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: moneymanager-frontend
+  labels:
+    app: moneymanager-frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: moneymanager-frontend
+  template:
+    metadata:
+      labels:
+        app: moneymanager-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: moneymanager-frontend:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+          env:
+            # nginx proxies the SPA's /api calls to the in-cluster backend service
+            - name: BACKEND_URL
+              value: http://moneymanager-backend:8080
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 80
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 80
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              memory: "128Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: moneymanager-frontend
+spec:
+  selector:
+    app: moneymanager-frontend
+  ports:
+    - port: 80
+      targetPort: 80

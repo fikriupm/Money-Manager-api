@@ -54,10 +54,12 @@
 			<groupId>org.springframework.ai</groupId>
 			<artifactId>spring-ai-starter-model-google-genai-embedding</artifactId>
 		</dependency>
-		<!-- Spring AI: in-memory vector store (SimpleVectorStore) for RAG over transactions -->
+		<!-- Spring AI: persistent Redis vector store (RediSearch) so transaction embeddings
+		     are computed once and reused, instead of re-embedding every request.
+		     Brings the vector-store core transitively (replaces spring-ai-vector-store). -->
 		<dependency>
 			<groupId>org.springframework.ai</groupId>
-			<artifactId>spring-ai-vector-store</artifactId>
+			<artifactId>spring-ai-starter-vector-store-redis</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -70,6 +72,12 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-web</artifactId>
+		</dependency>
+		<!-- Actuator: exposes /actuator/health with liveness/readiness probe groups
+		     for Docker healthchecks and Kubernetes startup/liveness/readiness probes -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

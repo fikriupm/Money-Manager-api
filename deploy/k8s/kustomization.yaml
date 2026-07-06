@@ -1,0 +1,46 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: moneymanager
+
+resources:
+  - namespace.yaml
+  - mysql.yaml
+  - redis.yaml
+  - backend.yaml
+  - frontend.yaml
+  - ingress.yaml
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: moneymanager
+    includeSelectors: false
+
+# Non-secret runtime config, injected into the backend via envFrom and referenced
+# by the mysql Deployment. Variable names match what the app reads (Spring relaxed
+# binding maps e.g. SPRING_DATASOURCE_URL -> spring.datasource.url).
+configMapGenerator:
+  - name: app-config
+    literals:
+      - DB_NAME=moneymanager
+      - SPRING_DATASOURCE_URL=jdbc:mysql://moneymanager-mysql:3306/moneymanager
+      - SPRING_DATASOURCE_USERNAME=root
+      - APP_VECTORSTORE_TYPE=redis
+      - REDIS_HOST=moneymanager-redis
+      - REDIS_PORT=6379
+      - MONEY_MANAGER_FRONTEND_URL=http://moneymanager.local
+      - MONEY_MANAGER_BACKEND_URL=http://moneymanager.local
+
+# Secrets are read from secret.env (git-ignored). Copy secret.env.example to
+# secret.env and fill in real values before applying.
+secretGenerator:
+  - name: app-secrets
+    envs:
+      - secret.env
+
+# Build locally-built images by digest-free tag; flip to your registry for a real cluster.
+images:
+  - name: moneymanager-backend
+    newTag: latest
+  - name: moneymanager-frontend
+    newTag: latest

@@ -31,3 +31,7 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Local secrets (API keys, etc.) — never commit ###
+application-secret.properties
+*-secret.properties
