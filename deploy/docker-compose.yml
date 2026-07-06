@@ -79,7 +79,7 @@ services:
 
   frontend:
     build:
-      context: ../../../moneymanagerwebapp   # frontend repo (sibling path)
+      context: ../../moneymanager-react   # frontend repo (sibling path)
       dockerfile: Dockerfile
     restart: unless-stopped
     depends_on:
