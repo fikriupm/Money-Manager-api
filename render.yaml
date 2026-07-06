@@ -1,0 +1,55 @@
+databases:
+  - name: moneymanager-db
+    plan: free
+    databaseName: moneymanager
+    user: moneymanager
+
+services:
+  - type: web
+    name: moneymanager-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /api/v1.0/actuator/health/liveness
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: DB_HOST
+        fromDatabase:
+          name: moneymanager-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: moneymanager-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: moneymanager-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: moneymanager-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: moneymanager-db
+          property: password
+      - key: JWT_SECRET
+        generateValue: true
+      - key: APP_VECTORSTORE_TYPE
+        value: memory
+      - key: MONEY_MANAGER_FRONTEND_URL
+        value: https://fza-moneymanager.netlify.app
+      # Set after the service gets its onrender.com URL (used for account-activation links).
+      - key: MONEY_MANAGER_BACKEND_URL
+        sync: false
+      # Fill in manually in the Render dashboard — never committed.
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: BREVO_USERNAME
+        sync: false
+      - key: BREVO_PASSWORD
+        sync: false
+      - key: BREVO_FROM_EMAIL
+        sync: false
